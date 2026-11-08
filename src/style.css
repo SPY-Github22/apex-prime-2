@@ -1273,3 +1273,174 @@ body {
   background: rgba(0, 243, 255, 0.4);
   box-shadow: 0 0 14px #00f3ff;
 }
+
+/* CALM CINEMATIC TITLE SCREEN */
+.title-screen-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, rgba(8, 14, 26, 0.45) 0%, rgba(3, 6, 12, 0.9) 100%);
+  pointer-events: auto;
+  backdrop-filter: blur(10px);
+}
+
+.title-content {
+  text-align: center;
+  max-width: 620px;
+  padding: 30px;
+}
+
+.title-badge {
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #00f3ff;
+  margin-bottom: 12px;
+}
+
+.title-main {
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 5px;
+  color: #ffffff;
+  text-shadow: 0 0 25px rgba(0, 243, 255, 0.7);
+  margin: 0 0 4px;
+}
+
+.title-sub {
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  color: #00f3ff;
+  margin-bottom: 18px;
+}
+
+.title-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #a0b2c6;
+  margin-bottom: 30px;
+}
+
+.title-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.title-btn {
+  padding: 14px 28px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.title-btn-launch {
+  background: linear-gradient(90deg, #00f3ff, #00ff88);
+  color: #06101a;
+  border: none;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+}
+
+.title-btn-launch:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.85);
+}
+
+.title-btn-controls {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(0, 243, 255, 0.4);
+  color: #00f3ff;
+}
+
+.title-btn-controls:hover {
+  background: rgba(0, 243, 255, 0.2);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.title-hint {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #6a7f96;
+  animation: pulse-glow 1.4s infinite alternate;
+}
+
+/* IN-GAME FLIGHT TRIAL BANNER */
+.flight-trial-banner {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(8, 16, 28, 0.94);
+  border: 1.5px solid #00f3ff;
+  border-radius: 6px;
+  padding: 10px 18px;
+  box-shadow: 0 0 24px rgba(0, 243, 255, 0.35);
+  z-index: 80;
+  pointer-events: auto;
+  max-width: 520px;
+  width: 90%;
+  backdrop-filter: blur(10px);
+}
+
+.trial-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.trial-badge {
+  background: rgba(0, 243, 255, 0.18);
+  border: 1px solid #00f3ff;
+  color: #00f3ff;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.trial-skip-btn {
+  background: transparent;
+  border: none;
+  color: #6a7f96;
+  font-size: 10px;
+  font-family: inherit;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.trial-skip-btn:hover {
+  color: #ff0055;
+}
+
+.trial-instruction {
+  font-size: 14px;
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 1.2px;
+  text-shadow: 0 0 8px rgba(0, 243, 255, 0.5);
+  margin-bottom: 2px;
+}
+
+.trial-hint {
+  font-size: 11px;
+  color: #8da4bc;
+  letter-spacing: 0.8px;
+}

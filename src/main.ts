@@ -17,6 +17,8 @@ import { TutorialManager } from './tutorial';
 import { AudioSynthesizer } from './audio_synth';
 import { CharacterVisualizer } from './characters';
 import { CutsceneDirector, PROLOGUE_CUTSCENE, BOSS1_INTRO_CUTSCENE } from './cutscene';
+import { TitleScreenManager } from './title_screen';
+import { GuidedFlightManager } from './guided_flight';
 
 export class ApexPrimeGame {
   private scene: THREE.Scene;
@@ -42,6 +44,8 @@ export class ApexPrimeGame {
   public audioSynth: AudioSynthesizer;
   public charVisualizer: CharacterVisualizer;
   public cutscene: CutsceneDirector;
+  public titleScreen: TitleScreenManager;
+  public guidedFlight: GuidedFlightManager;
   private hasPlayedBoss1Intro = false;
 
   // Flight input state
@@ -203,7 +207,7 @@ export class ApexPrimeGame {
     this.cutscene = new CutsceneDirector(this.audioSynth, this.charVisualizer);
 
     this.tutorial = new TutorialManager(() => {
-      this.terminalUI.showHUDToast('AURA: Systems initialized. Starbase Horizon-9 is directly ahead (Press E to dock)!', 6000);
+      this.terminalUI.showHUDToast('AURA: Systems initialized. Starbase Horizon-9 is ahead (Press E to dock)!', 5000);
     });
 
     if (this.btnOpenTutorial) {
@@ -212,26 +216,19 @@ export class ApexPrimeGame {
       });
     }
 
-    const hasSeenPrologue = typeof window !== 'undefined' && window.localStorage?.getItem('apex_prologue_seen') === 'true';
-    if (!hasSeenPrologue) {
-      // Launch Prologue story cutscene with animated characters & procedural audio
-      this.cutscene.play(PROLOGUE_CUTSCENE, () => {
-        if (typeof window !== 'undefined' && window.localStorage) {
-          window.localStorage.setItem('apex_prologue_seen', 'true');
-        }
-        if (this.tutorial.shouldAutoShow()) {
-          this.tutorial.open(0);
-        } else {
-          this.terminalUI.showHUDToast('AURA: Systems initialized. Starbase Horizon-9 is directly ahead (Press E to dock)!', 6000);
-        }
-      });
-    } else if (this.tutorial.shouldAutoShow()) {
-      this.tutorial.open(0);
-    } else {
-      setTimeout(() => {
-        this.terminalUI.showHUDToast('AURA: Welcome Pilot Vesper-01. Starbase Horizon-9 is ahead (Press E to dock, or H for manual).', 5000);
-      }, 600);
-    }
+    this.guidedFlight = new GuidedFlightManager((step) => {
+      this.audioSynth.playTransmissionChime(true);
+      this.terminalUI.showHUDToast(`FLIGHT TRIAL STEP ${step} VERIFIED!`, 3000);
+    });
+
+    this.titleScreen = new TitleScreenManager(
+      () => {
+        this.onLaunchFromTitle();
+      },
+      () => {
+        this.tutorial.open();
+      }
+    );
 
     this.telemetry = {
       pos: { x: 0, y: 0, z: 0 },
@@ -259,6 +256,28 @@ export class ApexPrimeGame {
     (window as any).__APEX_GAME__ = this;
 
     requestAnimationFrame((t) => this.loop(t));
+  }
+
+  private onLaunchFromTitle(): void {
+    const hasSeenPrologue = typeof window !== 'undefined' && window.localStorage?.getItem('apex_prologue_seen') === 'true';
+    if (!hasSeenPrologue) {
+      this.cutscene.play(PROLOGUE_CUTSCENE, () => {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem('apex_prologue_seen', 'true');
+        }
+        this.terminalUI.showHUDToast('AURA: Systems online. Starbase Horizon-9 is directly ahead (Press E to dock)!', 6000);
+        if (this.guidedFlight.shouldShow()) {
+          this.guidedFlight.render();
+          document.getElementById('flight-trial-banner')?.classList.remove('hidden');
+        }
+      });
+    } else {
+      this.terminalUI.showHUDToast('AURA: Welcome Pilot Vesper-01. Starbase Horizon-9 is ahead (Press E to dock, or H for manual).', 5000);
+      if (this.guidedFlight.shouldShow()) {
+        this.guidedFlight.render();
+        document.getElementById('flight-trial-banner')?.classList.remove('hidden');
+      }
+    }
   }
 
   private initLights(): void {
@@ -442,7 +461,7 @@ export class ApexPrimeGame {
   }
 
   private pollInput(): void {
-    if (this.cutscene.isActive() || this.tutorial.isOpen() || this.terminalUI.isOpen()) {
+    if (this.titleScreen.isTitleActive() || this.cutscene.isActive() || this.tutorial.isOpen() || this.terminalUI.isOpen()) {
       this.input.throttle = 0;
       this.input.pitch = 0;
       this.input.yaw = 0;
@@ -482,6 +501,19 @@ export class ApexPrimeGame {
   }
 
   private updateCamera(dt: number): void {
+    if (this.titleScreen.isTitleActive()) {
+      // Peaceful cinematic drift around ship on title screen
+      const t = this.clock.getElapsedTime();
+      const camDist = 26.0;
+      this.camera.position.set(
+        this.ship.position.x + Math.sin(t * 0.1) * camDist,
+        this.ship.position.y + 4.5 + Math.sin(t * 0.08) * 2.0,
+        this.ship.position.z + Math.cos(t * 0.1) * camDist
+      );
+      this.camera.lookAt(this.ship.position.x, this.ship.position.y + 1.0, this.ship.position.z - 8.0);
+      return;
+    }
+
     if (this.cutscene.isActive()) {
       const curLine = this.cutscene.getCurrentLine();
       const lookAtType = curLine?.lookAt || 'ship';
@@ -664,6 +696,10 @@ export class ApexPrimeGame {
         extraDamage
       );
     }
+
+    // Update Guided In-Flight Micro-Trials
+    const isDockedOrDocking = this.station.data.status === 'DOCKED' || this.station.data.status === 'DOCKING';
+    this.guidedFlight.update(dt, { throttle: this.input.throttle, yaw: this.input.yaw }, isDockedOrDocking, isFiring);
 
     this.combat.update(dt);
 

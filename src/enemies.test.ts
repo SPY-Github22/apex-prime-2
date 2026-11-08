@@ -90,4 +90,17 @@ describe('Enemy AI Drones & Fleet Dogfight Engine', () => {
     expect(fleet.getActiveCount()).toBe(1);
     expect(drone.data.shields).toBe(drone.data.maxShields);
   });
+
+  it('keeps drones in PATROL mode when player is within the Safe Sanctuary Zone', () => {
+    // Drone is located close to sanctuary boundary
+    const drone = new EnemyDrone(0, new THREE.Vector3(0, 0, -200));
+
+    // Player is at launch position (0, 0, 0)
+    drone.update(0.1, new THREE.Vector3(0, 0, 0));
+    expect(drone.data.state).toBe('PATROL');
+
+    // Player is at Starbase Horizon-9 (0, 45, -280)
+    drone.update(0.1, new THREE.Vector3(0, 45, -280));
+    expect(drone.data.state).toBe('PATROL');
+  });
 });

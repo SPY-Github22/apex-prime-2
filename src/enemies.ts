@@ -135,8 +135,15 @@ export class EnemyDrone {
     let targetPos: THREE.Vector3;
     let didFire = false;
 
+    // Sanctuary Haven Check: Starbase Horizon-9 and Pilot Launch Bay are protected safe zones
+    const distToStation = playerPos.distanceTo(new THREE.Vector3(0, 45, -280));
+    const distToSpawn = playerPos.distanceTo(new THREE.Vector3(0, 0, 0));
+    const isPlayerInSanctuary = distToStation < 160 || distToSpawn < 160;
+
     // State Machine Transitions
-    if (distToPlayer <= this.attackRadius) {
+    if (isPlayerInSanctuary) {
+      this.data.state = 'PATROL';
+    } else if (distToPlayer <= this.attackRadius) {
       this.data.state = 'ATTACK';
     } else if (distToPlayer <= this.aggroRadius) {
       this.data.state = 'PURSUIT';
@@ -264,13 +271,13 @@ export class EnemyFleetManager {
   private initFleet(count: number): void {
     this.drones = [];
     for (let i = 0; i < count; i++) {
-      // Spawn drones patrolling inside the asteroid rim (radius 220 to 600)
+      // Spawn drones in outer hazard perimeter (Z from -500 to -700), away from sanctuary
       const angle = (i / count) * Math.PI * 2;
-      const distance = 260 + (i % 3) * 120;
+      const distance = 280 + (i % 3) * 80;
       const spawnPos = new THREE.Vector3(
         Math.cos(angle) * distance,
         (Math.random() - 0.5) * 50,
-        Math.sin(angle) * distance
+        -550 + Math.sin(angle) * 120
       );
 
       const drone = new EnemyDrone(i, spawnPos);
@@ -286,11 +293,11 @@ export class EnemyFleetManager {
         drone.data.respawnTimer += dt;
         if (drone.data.respawnTimer >= 22.0) {
           const angle = Math.random() * Math.PI * 2;
-          const distance = 260 + Math.random() * 220;
+          const distance = 280 + Math.random() * 120;
           drone.respawn(new THREE.Vector3(
             Math.cos(angle) * distance,
             (Math.random() - 0.5) * 50,
-            Math.sin(angle) * distance
+            -550 + Math.sin(angle) * 120
           ));
         }
         continue;

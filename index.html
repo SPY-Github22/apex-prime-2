@@ -9,14 +9,43 @@
 <body>
   <div id="game-container">
     <div id="webgl-canvas-container"></div>
-    <div id="hud">
+
+    <!-- CALM CINEMATIC TITLE SCREEN -->
+    <div id="title-screen-overlay" class="title-screen-overlay">
+      <div class="title-content">
+        <div class="title-badge">A 3D OPEN-WORLD SPACE SAGA</div>
+        <h1 class="title-main">A.P.E.X. PRIME 2</h1>
+        <div class="title-sub">VOID VANGUARD</div>
+        <p class="title-desc">
+          Pilot an advanced prototype interceptor across 7 sectors. Explore deep space, dock at orbital outposts, mine asteroid belts, and liberate the cosmos.
+        </p>
+        <div class="title-buttons">
+          <button id="title-launch-btn" class="title-btn title-btn-launch">▶ LAUNCH PILOT</button>
+          <button id="title-controls-btn" class="title-btn title-btn-controls">⌨ FLIGHT CONTROLS</button>
+        </div>
+        <div class="title-hint">PRESS [SPACE / ENTER] TO LAUNCH</div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <!-- STEP-BY-STEP FLIGHT TRIAL BANNER -->
+      <div id="flight-trial-banner" class="flight-trial-banner hidden">
+        <div class="trial-header">
+          <span id="trial-badge" class="trial-badge">TRIAL 1/4 // PROPULSION</span>
+          <button id="trial-skip-btn" class="trial-skip-btn">&times; SKIP</button>
+        </div>
+        <div id="trial-instruction" class="trial-instruction">Hold [W] to throttle forward into deep space</div>
+        <div id="trial-hint" class="trial-hint">Notice your forward speed increasing on the speedometer</div>
+      </div>
+
       <div class="hud-top-left">
         <div class="hud-title-row">
           <div class="hud-title">A.P.E.X. PRIME 2 // VOID VANGUARD</div>
-          <button id="btn-open-tutorial" class="hud-help-btn" title="Open Flight Academy Tutorial [H]">[H] FLIGHT MANUAL</button>
+          <button id="btn-open-tutorial" class="hud-help-btn" title="Open Flight Academy Tutorial [H]">[H] MANUAL</button>
         </div>
         <div class="hud-stat">SECTOR: <span id="hud-sector" class="hud-accent">ALPHA CENTAURI CORE</span></div>
-        <div class="hud-stat">COORDINATES: <span id="hud-coords">0, 0, 0</span></div>
+        <div class="hud-stat" style="display: none;">COORDINATES: <span id="hud-coords">0, 0, 0</span></div>
         <div class="hud-stat">MISSION: <span id="hud-mission" class="hud-accent-gold">NONE (DOCK TO ACCEPT)</span></div>
         <div id="hud-nav-beacon" class="hud-nav-beacon">
           <span class="beacon-pulse">◉</span>
@@ -26,7 +55,7 @@
       <div class="hud-top-right">
         <div class="hud-stat">SHIELDS: <span id="hud-shields" class="hud-accent-shields">100%</span></div>
         <div class="hud-stat">HULL: <span id="hud-hull" class="hud-accent-hull">100%</span></div>
-        <div class="hud-stat">HOSTILES: <span id="hud-hostiles" style="color: #ff0055;">8</span></div>
+        <div class="hud-stat" style="display: none;">HOSTILES: <span id="hud-hostiles" style="color: #ff0055;">8</span></div>
         <div class="hud-stat">CREDITS: <span id="hud-credits" class="hud-accent-gold">2,500 CR</span></div>
       </div>
       <div class="hud-bottom-center">
