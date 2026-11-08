@@ -195,6 +195,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
 export class TutorialManager {
   private currentStepIndex = 0;
   private isTutorialOpen = false;
+  private mode: 'quickstart' | 'detailed' = 'quickstart';
   private modalEl: HTMLElement | null = null;
   private onLaunchCallback?: () => void;
   public static readonly STORAGE_KEY = 'apex_prime_tutorial_seen';
@@ -211,6 +212,44 @@ export class TutorialManager {
     if (typeof document === 'undefined') return;
     this.modalEl = document.getElementById('tutorial-modal');
     this.bindDOMEvents();
+    this.updateModeUI();
+  }
+
+  public getMode(): 'quickstart' | 'detailed' {
+    return this.mode;
+  }
+
+  public setMode(mode: 'quickstart' | 'detailed'): void {
+    this.mode = mode;
+    this.updateModeUI();
+  }
+
+  public toggleMode(): void {
+    this.setMode(this.mode === 'quickstart' ? 'detailed' : 'quickstart');
+  }
+
+  private updateModeUI(): void {
+    if (typeof document === 'undefined') return;
+    const quickView = document.getElementById('tutorial-quickstart-view');
+    const detailedView = document.getElementById('tutorial-detailed-view');
+    const quickActions = document.getElementById('tutorial-quickstart-actions');
+    const detailedActions = document.getElementById('tutorial-detailed-actions');
+    const toggleBtn = document.getElementById('tutorial-toggle-view-btn');
+
+    if (this.mode === 'quickstart') {
+      quickView?.classList.remove('hidden');
+      quickActions?.classList.remove('hidden');
+      detailedView?.classList.add('hidden');
+      detailedActions?.classList.add('hidden');
+      if (toggleBtn) toggleBtn.innerText = 'DETAILED MANUAL →';
+    } else {
+      quickView?.classList.add('hidden');
+      quickActions?.classList.add('hidden');
+      detailedView?.classList.remove('hidden');
+      detailedActions?.classList.remove('hidden');
+      if (toggleBtn) toggleBtn.innerText = '← QUICK GUIDE';
+      this.renderCurrentStep();
+    }
   }
 
   public shouldAutoShow(): boolean {
@@ -257,6 +296,13 @@ export class TutorialManager {
     }
     this.currentStepIndex = Math.max(0, Math.min(stepIndex, TUTORIAL_STEPS.length - 1));
     this.isTutorialOpen = true;
+
+    if (stepIndex > 0) {
+      this.setMode('detailed');
+    } else {
+      this.setMode('quickstart');
+    }
+
     this.renderCurrentStep();
     if (this.modalEl) {
       this.modalEl.classList.remove('hidden');
@@ -322,12 +368,12 @@ export class TutorialManager {
     const prevBtn = document.getElementById('tutorial-prev-btn') as HTMLButtonElement | null;
     const nextBtn = document.getElementById('tutorial-next-btn') as HTMLButtonElement | null;
 
-    if (badgeEl) badgeEl.innerText = step.badge;
-    if (titleEl) titleEl.innerText = step.title;
-    if (subtitleEl) subtitleEl.innerText = step.subtitle;
+    if (badgeEl && this.mode === 'detailed') badgeEl.innerText = step.badge;
+    if (titleEl && this.mode === 'detailed') titleEl.innerText = step.title;
+    if (subtitleEl && this.mode === 'detailed') subtitleEl.innerText = step.subtitle;
     if (summaryEl) summaryEl.innerText = step.summary;
     if (proTipEl) proTipEl.innerHTML = `<strong>PILOT PRO-TIP:</strong> ${step.proTip}`;
-    if (stepCountEl) {
+    if (stepCountEl && this.mode === 'detailed') {
       stepCountEl.innerText = `STEP ${this.currentStepIndex + 1} OF ${TUTORIAL_STEPS.length}`;
     }
 
@@ -381,22 +427,32 @@ export class TutorialManager {
     const nextBtn = document.getElementById('tutorial-next-btn');
     const closeBtn = document.getElementById('tutorial-close-btn');
     const skipBtn = document.getElementById('tutorial-skip-btn');
+    const gotItBtn = document.getElementById('tutorial-got-it-btn');
+    const toggleViewBtn = document.getElementById('tutorial-toggle-view-btn');
 
     prevBtn?.addEventListener('click', () => this.prevStep());
     nextBtn?.addEventListener('click', () => this.nextStep());
     closeBtn?.addEventListener('click', () => this.close());
     skipBtn?.addEventListener('click', () => this.close());
+    gotItBtn?.addEventListener('click', () => this.close());
+    toggleViewBtn?.addEventListener('click', () => this.toggleMode());
 
     // Allow keyboard navigation in tutorial
     window.addEventListener('keydown', (e) => {
       if (!this.isOpen()) return;
 
-      if (e.key === 'ArrowRight' || e.key === 'Enter') {
-        this.nextStep();
-      } else if (e.key === 'ArrowLeft') {
-        this.prevStep();
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         this.close();
+      } else if (this.mode === 'quickstart') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          this.close();
+        }
+      } else if (this.mode === 'detailed') {
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          this.nextStep();
+        } else if (e.key === 'ArrowLeft') {
+          this.prevStep();
+        }
       }
     });
   }

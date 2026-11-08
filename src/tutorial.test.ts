@@ -90,4 +90,19 @@ describe('TutorialManager & Flight Academy Systems', () => {
     manager.nextStep();
     expect(launched).toBe(true);
   });
+
+  it('manages quickstart and detailed manual view modes seamlessly', () => {
+    const manager = new TutorialManager();
+    // Defaults to quickstart
+    expect(manager.getMode()).toBe('quickstart');
+
+    manager.setMode('detailed');
+    expect(manager.getMode()).toBe('detailed');
+
+    manager.toggleMode();
+    expect(manager.getMode()).toBe('quickstart');
+
+    manager.toggleMode();
+    expect(manager.getMode()).toBe('detailed');
+  });
 });

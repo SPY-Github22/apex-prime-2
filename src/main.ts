@@ -261,7 +261,10 @@ export class ApexPrimeGame {
   private onLaunchFromTitle(): void {
     const hasSeenPrologue = typeof window !== 'undefined' && window.localStorage?.getItem('apex_prologue_seen') === 'true';
     if (!hasSeenPrologue) {
+      // Hide HUD during prologue cutscene for pure cinema immersion
+      document.getElementById('hud')?.classList.add('hidden');
       this.cutscene.play(PROLOGUE_CUTSCENE, () => {
+        document.getElementById('hud')?.classList.remove('hidden');
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem('apex_prologue_seen', 'true');
         }
@@ -788,7 +791,10 @@ export class ApexPrimeGame {
         this.terminalUI.showHUDToast('WARNING: CAPITAL CLASS WARSHIP DETECTED // ARCHON 01 ENGAGED!');
         if (!this.hasPlayedBoss1Intro) {
           this.hasPlayedBoss1Intro = true;
-          this.cutscene.play(BOSS1_INTRO_CUTSCENE);
+          document.getElementById('hud')?.classList.add('hidden');
+          this.cutscene.play(BOSS1_INTRO_CUTSCENE, () => {
+            document.getElementById('hud')?.classList.remove('hidden');
+          });
         }
       }
     }

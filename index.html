@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>APEX Prime 2: Void Vanguard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./src/style.css" />
 </head>
 <body>
@@ -170,16 +173,114 @@
         <div class="modal-header">
           <div class="modal-header-left">
             <div class="tutorial-badge-row">
-              <span id="tutorial-badge" class="tutorial-badge">STAGE 01 // OVERVIEW</span>
-              <span id="tutorial-step-count" class="tutorial-step-count">STEP 1 OF 5</span>
+              <span id="tutorial-badge" class="tutorial-badge">TACTICAL FLIGHT MANUAL</span>
+              <span id="tutorial-step-count" class="tutorial-step-count">PILOT INTERCEPTOR VESPER-01</span>
             </div>
-            <div id="tutorial-title" class="modal-title">WELCOME PILOT // MISSION OBJECTIVES</div>
-            <div id="tutorial-subtitle" class="tutorial-subtitle">APEX PRIME 2: A 3D OPEN-WORLD SPACE SAGA</div>
+            <div id="tutorial-title" class="modal-title">FLIGHT ACADEMY // QUICK START GUIDE</div>
+            <div id="tutorial-subtitle" class="tutorial-subtitle">SECTOR 01: VALLES ASTEROID RIM &bull; ALLIANCE COMMAND</div>
           </div>
-          <button id="tutorial-close-btn" class="modal-close">&times; CLOSE [ESC]</button>
+          <div class="modal-header-right">
+            <button id="tutorial-toggle-view-btn" class="tutorial-mode-toggle" title="Toggle detailed flight academy manual">DETAILED MANUAL &rarr;</button>
+            <button id="tutorial-close-btn" class="modal-close">&times; CLOSE [ESC]</button>
+          </div>
         </div>
 
-        <div class="tutorial-body">
+        <!-- VIEW 1: GLANCEABLE 1-SCREEN QUICK START (DEFAULT) -->
+        <div id="tutorial-quickstart-view" class="tutorial-quickstart-view">
+          <div class="quickstart-grid">
+            <!-- COL 1: FLIGHT CONTROLS -->
+            <div class="quickstart-col">
+              <div class="quickstart-col-header">
+                <span class="quickstart-col-icon">🚀</span>
+                <span class="quickstart-col-title">FLIGHT CONTROLS</span>
+              </div>
+              <div class="quickstart-items">
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">W</kbd></div>
+                  <div class="keycap-label">Throttle Forward (Ion Propulsion)</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">A</kbd> <kbd class="keycap">D</kbd></div>
+                  <div class="keycap-label">Steer Left / Right (Auto-Bank)</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">S</kbd> / <kbd class="keycap">↕</kbd></div>
+                  <div class="keycap-label">Pitch Nose Up / Down</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">SHIFT</kbd></div>
+                  <div class="keycap-label">Afterburner Boost (2x Speed)</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">C</kbd></div>
+                  <div class="keycap-label">Retro Space Brake (Hover Stop)</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COL 2: WEAPONS & HARVESTING -->
+            <div class="quickstart-col">
+              <div class="quickstart-col-header">
+                <span class="quickstart-col-icon">⚔️</span>
+                <span class="quickstart-col-title">COMBAT & MINING</span>
+              </div>
+              <div class="quickstart-items">
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">LMB</kbd> / <kbd class="keycap">F</kbd></div>
+                  <div class="keycap-label">Fire Twin Alternating Cannons</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><span class="quickstart-pill gold">MINING</span></div>
+                  <div class="keycap-label">Shoot brown asteroids for +Credits</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><span class="quickstart-pill red">PIRATES</span></div>
+                  <div class="keycap-label">Eliminate red Obsidian drones for bounties</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><span class="quickstart-pill cyan">SHIELDS</span></div>
+                  <div class="keycap-label">Absorb 100% damage; auto-recharge in 3s</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COL 3: IMMEDIATE OBJECTIVE -->
+            <div class="quickstart-col">
+              <div class="quickstart-col-header">
+                <span class="quickstart-col-icon">🛰️</span>
+                <span class="quickstart-col-title">IMMEDIATE MISSION</span>
+              </div>
+              <div class="quickstart-items">
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">E</kbd></div>
+                  <div class="keycap-label">Dock at Starbase Horizon-9 (280m ahead)</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><kbd class="keycap">T</kbd></div>
+                  <div class="keycap-label">Open Station Terminal (Upgrades & Shop)</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><span class="quickstart-pill green">UPGRADE</span></div>
+                  <div class="keycap-label">Upgrade Cannons, Hull, Shields, Boost</div>
+                </div>
+                <div class="quickstart-row">
+                  <div class="keycap-group"><span class="quickstart-pill purple">WARP</span></div>
+                  <div class="keycap-label">Defeat Sector Boss & claim Warp Key [G]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="quickstart-beacon-card">
+            <span class="beacon-card-icon">💡</span>
+            <div class="beacon-card-text">
+              <strong>PILOT DIRECTIVE:</strong> Look directly forward right now—that colossal illuminated structure is <strong>Starbase Horizon-9</strong>. Fly close and press <kbd class="keycap-mini">E</kbd> to dock, repair, and accept your first contract!
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: DETAILED 5-STAGE MANUAL (PAGINATED) -->
+        <div id="tutorial-detailed-view" class="tutorial-body hidden">
           <div class="tutorial-dots-wrapper">
             <div id="tutorial-dots" class="tutorial-dots"></div>
           </div>
@@ -196,7 +297,10 @@
             <input type="checkbox" id="tutorial-dont-show" />
             <span>Don't show automatically on game start</span>
           </label>
-          <div class="tutorial-nav-buttons">
+          <div id="tutorial-quickstart-actions" class="tutorial-nav-buttons">
+            <button id="tutorial-got-it-btn" class="tutorial-btn tutorial-btn-launch">▶ GOT IT // ENGAGE PILOT [ESC]</button>
+          </div>
+          <div id="tutorial-detailed-actions" class="tutorial-nav-buttons hidden">
             <button id="tutorial-skip-btn" class="tutorial-btn tutorial-btn-secondary">SKIP</button>
             <button id="tutorial-prev-btn" class="tutorial-btn tutorial-btn-secondary">&larr; PREVIOUS</button>
             <button id="tutorial-next-btn" class="tutorial-btn tutorial-btn-primary">NEXT STEP &rarr;</button>
