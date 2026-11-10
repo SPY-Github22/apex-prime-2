@@ -45,6 +45,9 @@ export class AudioSynthesizer {
   private muted = false;
   private lastBlipTime = 0;
   private blipThrottleMs = 45; // ms between voice blips to avoid acoustic clipping
+  private lastLaserTime = 0;
+  private lastBoostSoundTime = 0;
+  private lastLowShieldTime = 0;
 
   constructor() {
     this.initContext();
@@ -172,5 +175,263 @@ export class AudioSynthesizer {
 
     osc.start(t);
     osc.stop(t + 1.25);
+  }
+
+  /**
+   * Procedural laser cannon shot sound.
+   * Sweeps frequency rapidly downward from 1150Hz to 180Hz.
+   * Features subtle stereo panning if StereoPannerNode is supported.
+   */
+  public playLaserShot(isLeftWing = false): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    const now = performance.now();
+    if (now - this.lastLaserTime < 50) return;
+    this.lastLaserTime = now;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(1150, t);
+    osc.frequency.exponentialRampToValueAtTime(180, t + 0.08);
+
+    osc2.type = 'square';
+    osc2.frequency.setValueAtTime(575, t);
+    osc2.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.14, t + 0.003);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+
+    let outputNode: AudioNode = gain;
+    if (typeof (this.ctx as any).createStereoPanner === 'function') {
+      try {
+        const panner = (this.ctx as any).createStereoPanner();
+        panner.pan.setValueAtTime(isLeftWing ? -0.35 : 0.35, t);
+        gain.connect(panner);
+        outputNode = panner;
+      } catch {
+        // Fallback without panner
+      }
+    }
+
+    osc.connect(gain);
+    osc2.connect(gain);
+    outputNode.connect(this.masterGain);
+
+    osc.start(t);
+    osc2.start(t);
+    osc.stop(t + 0.1);
+    osc2.stop(t + 0.1);
+  }
+
+  /**
+   * Procedural asteroid shatter boom.
+   * Sub-bass rumble + resonant fracture impact.
+   */
+  public playAsteroidExplosion(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const oscSub = this.ctx.createOscillator();
+    const oscCrunch = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    oscSub.type = 'sine';
+    oscSub.frequency.setValueAtTime(160, t);
+    oscSub.frequency.exponentialRampToValueAtTime(32, t + 0.45);
+
+    oscCrunch.type = 'triangle';
+    oscCrunch.frequency.setValueAtTime(260, t);
+    oscCrunch.frequency.exponentialRampToValueAtTime(45, t + 0.28);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.24, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+
+    oscSub.connect(gain);
+    oscCrunch.connect(gain);
+    gain.connect(this.masterGain);
+
+    oscSub.start(t);
+    oscCrunch.start(t);
+    oscSub.stop(t + 0.52);
+    oscCrunch.stop(t + 0.52);
+  }
+
+  /**
+   * Procedural drone / hostile explosion sound.
+   * High-energy electronic zap followed by expanding low-end fireburst.
+   */
+  public playEnemyExplosion(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const oscZap = this.ctx.createOscillator();
+    const oscBoom = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    oscZap.type = 'sawtooth';
+    oscZap.frequency.setValueAtTime(840, t);
+    oscZap.frequency.exponentialRampToValueAtTime(140, t + 0.12);
+
+    oscBoom.type = 'sine';
+    oscBoom.frequency.setValueAtTime(180, t);
+    oscBoom.frequency.exponentialRampToValueAtTime(36, t + 0.6);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.26, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+
+    oscZap.connect(gain);
+    oscBoom.connect(gain);
+    gain.connect(this.masterGain);
+
+    oscZap.start(t);
+    oscBoom.start(t);
+    oscZap.stop(t + 0.68);
+    oscBoom.stop(t + 0.68);
+  }
+
+  /**
+   * Procedural kinetic deflector shield impact ping.
+   * High harmonic sine ping confirming deflector absorption.
+   */
+  public playShieldHit(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const oscHarmonic = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, t);
+    osc.frequency.exponentialRampToValueAtTime(440, t + 0.18);
+
+    oscHarmonic.type = 'sine';
+    oscHarmonic.frequency.setValueAtTime(1320, t);
+    oscHarmonic.frequency.exponentialRampToValueAtTime(660, t + 0.14);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+
+    osc.connect(gain);
+    oscHarmonic.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(t);
+    oscHarmonic.start(t);
+    osc.stop(t + 0.24);
+    oscHarmonic.stop(t + 0.24);
+  }
+
+  /**
+   * Procedural thruster afterburner boost burst.
+   * Resonant low-end whoosh triggered when afterburners engage.
+   */
+  public playThrusterBoost(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    const now = performance.now();
+    if (now - this.lastBoostSoundTime < 350) return;
+    this.lastBoostSoundTime = now;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    // Frequency sweeps up as engines surge
+    osc.frequency.setValueAtTime(65, t);
+    osc.frequency.exponentialRampToValueAtTime(155, t + 0.25);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.15, t + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(t);
+    osc.stop(t + 0.4);
+  }
+
+  /**
+   * Procedural docking tractor clamp confirmation sound.
+   * Magnetic lock chime + hydraulic latch thud.
+   */
+  public playDockingClamp(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const oscChime = this.ctx.createOscillator();
+    const oscClamp = this.ctx.createOscillator();
+    const gainChime = this.ctx.createGain();
+    const gainClamp = this.ctx.createGain();
+
+    // High magnetic alignment chime
+    oscChime.type = 'sine';
+    oscChime.frequency.setValueAtTime(523.25, t); // C5
+    oscChime.frequency.setValueAtTime(659.25, t + 0.08); // E5
+    gainChime.gain.setValueAtTime(0.001, t);
+    gainChime.gain.linearRampToValueAtTime(0.12, t + 0.02);
+    gainChime.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+
+    // Mechanical pneumatic clamp thud
+    oscClamp.type = 'triangle';
+    oscClamp.frequency.setValueAtTime(110, t + 0.12);
+    oscClamp.frequency.exponentialRampToValueAtTime(40, t + 0.32);
+    gainClamp.gain.setValueAtTime(0.001, t + 0.12);
+    gainClamp.gain.linearRampToValueAtTime(0.22, t + 0.14);
+    gainClamp.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+
+    oscChime.connect(gainChime);
+    gainChime.connect(this.masterGain);
+    oscClamp.connect(gainClamp);
+    gainClamp.connect(this.masterGain);
+
+    oscChime.start(t);
+    oscChime.stop(t + 0.38);
+    oscClamp.start(t + 0.12);
+    oscClamp.stop(t + 0.48);
+  }
+
+  /**
+   * Procedural critical shield warning alarm.
+   * Two-tone urgent emergency alert.
+   */
+  public playLowShieldWarning(): void {
+    if (this.muted || !this.ctx || !this.masterGain) return;
+    const now = performance.now();
+    if (now - this.lastLowShieldTime < 1800) return;
+    this.lastLowShieldTime = now;
+    this.resume();
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(740, t);
+    osc.frequency.setValueAtTime(580, t + 0.12);
+
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.11, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+
+    osc.start(t);
+    osc.stop(t + 0.3);
   }
 }

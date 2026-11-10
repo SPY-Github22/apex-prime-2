@@ -45,7 +45,7 @@ export class CombatSystem {
   // Firing mechanics
   public fireCooldown = 0.12; // ~8 shots per second
   private fireTimer = 0;
-  private alternateBarrel = false;
+  public alternateBarrel = false;
   public laserSpeed = 320.0;
   public laserDamage = 35.0;
   public laserLifetime = 2.5;

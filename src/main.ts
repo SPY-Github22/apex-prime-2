@@ -60,6 +60,7 @@ export class ApexPrimeGame {
 
   private keysDown: Set<string> = new Set();
   private isMouseDown = false;
+  private previousStationStatus = 'UNDOCKED';
 
   // DOM HUD Elements
   private hudSector: HTMLElement;
@@ -131,6 +132,7 @@ export class ApexPrimeGame {
         if (this.station.data.status === 'DOCKED') {
           this.terminalUI.close();
           this.station.undock(this.ship);
+          this.audioSynth.playDockingClamp();
         }
       });
     }
@@ -382,9 +384,11 @@ export class ApexPrimeGame {
       if (e.code === 'KeyE') {
         if (this.station.data.status === 'APPROACH') {
           this.station.data.status = 'DOCKING';
+          this.audioSynth.playDockingClamp();
         } else if (this.station.data.status === 'DOCKED') {
           this.terminalUI.close();
           this.station.undock(this.ship);
+          this.audioSynth.playDockingClamp();
         }
       }
 
@@ -496,8 +500,8 @@ export class ApexPrimeGame {
     if (this.keysDown.has('KeyE') && this.station.data.status === 'UNDOCKED') roll += 1.0;
     this.input.roll = roll;
 
-    // Afterburner Boost (Space or Tab)
-    this.input.boost = this.keysDown.has('Space') || this.keysDown.has('Tab');
+    // Afterburner Boost (Shift, Space or Tab)
+    this.input.boost = this.keysDown.has('ShiftLeft') || this.keysDown.has('ShiftRight') || this.keysDown.has('Space') || this.keysDown.has('Tab');
 
     // Space Brake (KeyX or ControlLeft)
     this.input.brake = this.keysDown.has('KeyX') || this.keysDown.has('ControlLeft');
@@ -581,11 +585,16 @@ export class ApexPrimeGame {
       // Apply kinetic impact damage
       const impactDamage = Math.max(12, currentSpeed * 0.45);
       const res = this.ship.takeDamage(impactDamage);
+      this.audioSynth.playShieldHit();
+      if (this.ship.shields < this.ship.maxShields * 0.25) {
+        this.audioSynth.playLowShieldWarning();
+      }
 
       // Spawn collision impact sparks
       this.combat.spawnExplosion(this.ship.position, 15, new THREE.Color(0xff4400), 20);
 
       if (res.isDestroyed) {
+        this.audioSynth.playEnemyExplosion();
         // Reset ship safely in harbor after critical hull rupture
         this.ship.reset(new THREE.Vector3(0, 0, 0));
       }
@@ -601,8 +610,13 @@ export class ApexPrimeGame {
         laser.isAlive = false;
         this.combat.spawnExplosion(laser.position, 16, new THREE.Color(0xff0044), 30);
         const damageRes = this.ship.takeDamage(laser.damage);
+        this.audioSynth.playShieldHit();
+        if (this.ship.shields < this.ship.maxShields * 0.25) {
+          this.audioSynth.playLowShieldWarning();
+        }
 
         if (damageRes.isDestroyed) {
+          this.audioSynth.playEnemyExplosion();
           this.ship.reset(new THREE.Vector3(0, 0, 0));
         }
       }
@@ -661,6 +675,9 @@ export class ApexPrimeGame {
     // Normal flight controls active unless locked in tractor dock
     if (this.station.data.status !== 'DOCKED' && this.station.data.status !== 'DOCKING') {
       this.ship.update(dt, this.input);
+      if (this.input.boost && this.ship.boostEnergy > 5) {
+        this.audioSynth.playThrusterBoost();
+      }
     }
 
     // Space Station & Tractor Docking System Update
@@ -676,6 +693,9 @@ export class ApexPrimeGame {
     }
 
     if (stationRes.status === 'DOCKED') {
+      if (this.previousStationStatus !== 'DOCKED') {
+        this.audioSynth.playDockingClamp();
+      }
       this.hudStationDockBanner.classList.remove('hidden');
     } else {
       this.hudStationDockBanner.classList.add('hidden');
@@ -683,6 +703,7 @@ export class ApexPrimeGame {
         this.terminalUI.close();
       }
     }
+    this.previousStationStatus = stationRes.status;
 
     // Combat: Laser Firing (Click or KeyF or KeyJ) - disabled while docked, in terminal, or in cutscene
     const isFiring = (this.isMouseDown || this.keysDown.has('KeyF') || this.keysDown.has('KeyJ'))
@@ -691,13 +712,16 @@ export class ApexPrimeGame {
       && !this.cutscene.isActive();
     if (isFiring) {
       const extraDamage = this.shop.getWeaponDamageBonus();
-      this.combat.fire(
+      const didFire = this.combat.fire(
         this.ship.getLaserMuzzlePositions(),
         this.ship.getForwardVector(),
         this.ship.velocity,
         false,
         extraDamage
       );
+      if (didFire) {
+        this.audioSynth.playLaserShot(this.combat.alternateBarrel);
+      }
     }
 
     // Update Guided In-Flight Micro-Trials
@@ -712,6 +736,7 @@ export class ApexPrimeGame {
       this.telemetry.credits += combatHits.mineralsEarned;
     }
     if (combatHits.destroyedAsteroids > 0) {
+      this.audioSynth.playAsteroidExplosion();
       for (let i = 0; i < combatHits.destroyedAsteroids; i++) {
         const qRes = this.quests.onAsteroidMined();
         if (qRes.newlyReady.length > 0) {
@@ -730,6 +755,7 @@ export class ApexPrimeGame {
       this.telemetry.credits += enemyHits.totalBounty;
     }
     if (enemyHits.killed > 0) {
+      this.audioSynth.playEnemyExplosion();
       for (let i = 0; i < enemyHits.killed; i++) {
         const qRes = this.quests.onEnemyDestroyed();
         if (qRes.newlyReady.length > 0) {
@@ -774,6 +800,7 @@ export class ApexPrimeGame {
       this.telemetry.credits += phantomHits.totalBounty;
     }
     if (phantomHits.killed > 0) {
+      this.audioSynth.playEnemyExplosion();
       for (let i = 0; i < phantomHits.killed; i++) {
         const qRes = this.quests.onPhantomDestroyed();
         if (qRes.newlyReady.length > 0) {
@@ -823,9 +850,12 @@ export class ApexPrimeGame {
           const dmgRes = this.boss.takeDamage(laser.damage, shotDir);
           const sparkColor = dmgRes.isExhaustHit ? new THREE.Color(0xffff00) : new THREE.Color(0xff0044);
           this.combat.spawnExplosion(laser.position, dmgRes.isExhaustHit ? 24 : 12, sparkColor, 25);
+          this.audioSynth.playShieldHit();
 
           if (dmgRes.isDestroyed) {
             this.combat.spawnExplosion(this.boss.data.position, 60, new THREE.Color(0xff2200), 75);
+            this.audioSynth.playEnemyExplosion();
+            this.audioSynth.playCinematicDrop();
             this.telemetry.credits += this.boss.data.bountyCredits;
             this.warpGate.activate();
             this.terminalUI.showHUDToast('ARCHON 01 DEFEATED! +5,000 CR BOUNTY // SECTOR GATE ONLINE!');
@@ -874,13 +904,17 @@ export class ApexPrimeGame {
 
           if (dmgRes.didChronoDash) {
             this.combat.spawnExplosion(laser.position, 35, new THREE.Color(0x00ffff), 40);
+            this.audioSynth.playTransmissionChime(false);
             this.terminalUI.showHUDToast('ARCHON 02 EXECUTED TEMPORAL DISPLACEMENT JUMP!');
           } else {
             this.combat.spawnExplosion(laser.position, 14, new THREE.Color(0xfacc15), 25);
+            this.audioSynth.playShieldHit();
           }
 
           if (dmgRes.isDestroyed) {
             this.combat.spawnExplosion(this.boss2.data.position, 75, new THREE.Color(0x00ffff), 90);
+            this.audioSynth.playEnemyExplosion();
+            this.audioSynth.playCinematicDrop();
             this.telemetry.credits += this.boss2.data.bountyCredits;
             this.terminalUI.showHUDToast('ARCHON 02 DEFEATED! +8,000 CR BOUNTY // CHRONO WARP KEY ACQUIRED!');
             this.hudBoss.classList.add('hidden');

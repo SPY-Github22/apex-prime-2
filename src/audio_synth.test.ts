@@ -33,6 +33,23 @@ describe('AudioSynthesizer & Procedural Speech Systems', () => {
     expect(() => synth.playTransmissionChime(true)).not.toThrow();
     expect(() => synth.playTransmissionChime(false)).not.toThrow();
     expect(() => synth.playCinematicDrop()).not.toThrow();
+    expect(() => synth.playLaserShot(true)).not.toThrow();
+    expect(() => synth.playLaserShot(false)).not.toThrow();
+    expect(() => synth.playAsteroidExplosion()).not.toThrow();
+    expect(() => synth.playEnemyExplosion()).not.toThrow();
+    expect(() => synth.playShieldHit()).not.toThrow();
+    expect(() => synth.playThrusterBoost()).not.toThrow();
+    expect(() => synth.playDockingClamp()).not.toThrow();
+    expect(() => synth.playLowShieldWarning()).not.toThrow();
+  });
+
+  it('safely handles rapid repeated calls with throttling without throwing', () => {
+    const synth = new AudioSynthesizer();
+    for (let i = 0; i < 10; i++) {
+      expect(() => synth.playLaserShot(i % 2 === 0)).not.toThrow();
+      expect(() => synth.playThrusterBoost()).not.toThrow();
+      expect(() => synth.playLowShieldWarning()).not.toThrow();
+    }
   });
 
   it('manages mute toggle state properly', () => {
